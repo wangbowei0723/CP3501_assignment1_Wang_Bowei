@@ -14,11 +14,12 @@ import au.edu.jcu.cp3406_cp5307_utilityappstartertemplate.WeatherApplication
 import au.edu.jcu.cp3406_cp5307_utilityappstartertemplate.data.WeatherRepository
 import au.edu.jcu.cp3406_cp5307_utilityappstartertemplate.data.WeatherResponse
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
 import java.io.IOException
 
 sealed interface WeatherUiState {
     data class Success(val weather: WeatherResponse) : WeatherUiState
-    object Error : WeatherUiState
+    data class Error(val message: String = "Failed to load weather data.") : WeatherUiState
     object Loading : WeatherUiState
 }
 
@@ -53,10 +54,18 @@ class WeatherViewModel(private val weatherRepository: WeatherRepository) : ViewM
                 WeatherUiState.Success(weatherRepository.fetchWeather(city, units))
             } catch (e: IOException) {
                 Log.e("WeatherViewModel", "Network error", e)
-                WeatherUiState.Error
+                WeatherUiState.Error("Network error. Check your connection.")
+            } catch (e: HttpException) {
+                val message = when(e.code()) {
+                    401 -> "Invalid API Key"
+                    404 -> "City not found"
+                    else -> "Server error: ${e.code()}"
+                }
+                Log.e("WeatherViewModel", "HTTP error: ${e.code()}", e)
+                WeatherUiState.Error(message)
             } catch (e: Exception) {
                 Log.e("WeatherViewModel", "Unknown error", e)
-                WeatherUiState.Error
+                WeatherUiState.Error("An unknown error occurred.")
             }
         }
     }

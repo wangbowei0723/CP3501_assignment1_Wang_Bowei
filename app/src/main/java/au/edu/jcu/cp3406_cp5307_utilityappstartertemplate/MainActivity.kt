@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Refresh
@@ -109,7 +108,7 @@ fun WeatherScreen(
         when (weatherUiState) {
             is WeatherUiState.Loading -> CircularProgressIndicator()
             is WeatherUiState.Success -> WeatherResult(weatherUiState.weather)
-            is WeatherUiState.Error -> ErrorScreen(retryAction)
+            is WeatherUiState.Error -> ErrorScreen(weatherUiState.message, retryAction)
         }
     }
 }
@@ -129,7 +128,7 @@ fun WeatherResult(weather: WeatherResponse) {
                 style = MaterialTheme.typography.headlineLarge
             )
             Text(
-                text = "${weather.main.temp}°",
+                text = "${"%.1f".format(weather.main.temp)}°",
                 style = MaterialTheme.typography.displayLarge
             )
             Text(
@@ -145,13 +144,12 @@ fun WeatherResult(weather: WeatherResponse) {
 }
 
 @Composable
-fun ErrorScreen(retryAction: () -> Unit) {
+fun ErrorScreen(message: String, retryAction: () -> Unit) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("Failed to load weather data.")
-        Text("Please check your API key and connection.")
+        Text(message)
         Button(onClick = retryAction) {
             Icon(Icons.Default.Refresh, contentDescription = "Retry")
             Text("Retry")

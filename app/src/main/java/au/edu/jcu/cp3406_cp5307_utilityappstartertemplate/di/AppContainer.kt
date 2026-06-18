@@ -13,9 +13,7 @@ interface AppContainer {
 class DefaultAppContainer : AppContainer {
     private val baseUrl = "https://api.openweathermap.org/data/2.5/"
     
-    // Suggesting the user to provide their API key here or via local.properties
-    // For this example, I'll use a placeholder.
-    private val apiKey = "4d2d4e8c9281fa7b8b9545093c65a4f2"
+    private val apiKey = au.edu.jcu.cp3406_cp5307_utilityappstartertemplate.BuildConfig.WEATHER_API_KEY
 
     private val retrofit = Retrofit.Builder()
         .addConverterFactory(GsonConverterFactory.create())
